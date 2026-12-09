@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mac Remote">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Mac Remote</title>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></symbol>
+  <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-pp" viewBox="0 0 24 24"><path d="M4 5.5v13l8-6.5zM15 5.5v13M20 5.5v13"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 20L9 12l10-8zM5 19V5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM19 5v14"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M18.4 6.6a9 9 0 1 1-12.8 0M12 2v10"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="conn"><span class="dot" id="dot"></span><span id="connText">დაკავშირება…</span></div>
+  <button class="icon-btn" id="openSettings" aria-label="პარამეტრები"><svg><use href="#i-gear"/></svg></button>
+</header>
+
+<div class="banner" id="axBanner" hidden>
+  მაუსი და კლავიატურა ჯერ არ მუშაობს: მაკზე ჩართე Python აქ:
+  <b>System Settings → Privacy &amp; Security → Accessibility</b>
+</div>
+<div class="banner" id="timerBanner" hidden></div>
+
+<main>
+  <!-- ═════ მაუსი ═════ -->
+  <section class="panel active" id="p-mouse">
+    <div class="pad" id="pad">
+      <div class="pad-hint" id="padHint">
+        <p>ერთი თითი — კურსორი</p>
+        <p>შეხება — დაწკაპუნება · ორჯერ — ორმაგი</p>
+        <p>ორი თითი — სქროლი · ორი თითით შეხება — მარჯვენა</p>
+        <p>შეხება + თითის დატოვება — გადათრევა</p>
+      </div>
+      <div class="strip" id="strip" aria-label="სქროლი"><span></span><span></span><span></span></div>
+    </div>
+    <div class="mbtns">
+      <button class="mbtn" data-btn="l">მარცხენა</button>
+      <button class="mbtn" data-btn="r">მარჯვენა</button>
+    </div>
+  </section>
+
+  <!-- ═════ კლავიატურა ═════ -->
+  <section class="panel" id="p-kbd">
+    <textarea id="typer" rows="2" placeholder="აქ აკრიფე — ტექსტი პირდაპირ კომპიუტერზე იწერება"
+      autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="row mods">
+      <button class="key mod" data-mod="cmd">⌘ Cmd</button>
+      <button class="key mod" data-mod="alt">⌥ Opt</button>
+      <button class="key mod" data-mod="ctrl">⌃ Ctrl</button>
+      <button class="key mod" data-mod="shift">⇧ Shift</button>
+    </div>
+    <div class="grid4">
+      <button class="key" data-key="escape">Esc</button>
+      <button class="key" data-key="tab">Tab</button>
+      <button class="key" data-key="delete">⌫</button>
+      <button class="key" data-key="return">↵ Enter</button>
+      <button class="key" data-key="left">←</button>
+      <button class="key" data-key="up">↑</button>
+      <button class="key" data-key="down">↓</button>
+      <button class="key" data-key="right">→</button>
+    </div>
+    <button class="key wide" data-key="space">Space</button>
+    <h3 class="sub">სწრაფი ბრძანებები</h3>
+    <div class="grid3">
+      <button class="key sc" data-key="c" data-m="cmd"><b>⌘C</b>კოპირება</button>
+      <button class="key sc" data-key="v" data-m="cmd"><b>⌘V</b>ჩასმა</button>
+      <button class="key sc" data-key="z" data-m="cmd"><b>⌘Z</b>უკან</button>
+      <button class="key sc" data-key="a" data-m="cmd"><b>⌘A</b>ყველა</button>
+      <button class="key sc" data-key="f" data-m="cmd"><b>⌘F</b>გვერდზე ძებნა</button>
+      <button class="key sc" data-key="tab" data-m="cmd"><b>⌘Tab</b>აპი</button>
+      <button class="key sc" data-key="w" data-m="cmd"><b>⌘W</b>დახურვა</button>
+      <button class="key sc" data-key="t" data-m="cmd"><b>⌘T</b>ტაბი</button>
+      <button class="key sc" data-key="space" data-m="cmd"><b>⌘ Space</b>Spotlight</button>
+    </div>
+  </section>
+
+  <!-- ═════ მედია ═════ -->
+  <section class="panel" id="p-media">
+    <button class="big-play" data-mk="play" aria-label="Play / Pause"><svg><use href="#i-pp"/></svg></button>
+    <p class="caption">Play / Pause — მუშაობს YouTube-ზე, Netflix-ზე, ნებისმიერ ფლეიერზე</p>
+    <div class="grid4">
+      <button class="key icon" data-mk="prev" aria-label="წინა"><svg><use href="#i-prev"/></svg></button>
+      <button class="key icon" data-key="left" aria-label="უკან გადახვევა"><svg><use href="#i-back"/></svg></button>
+      <button class="key icon" data-key="right" aria-label="წინ გადახვევა"><svg><use href="#i-fwd"/></svg></button>
+      <button class="key icon" data-mk="next" aria-label="შემდეგი"><svg><use href="#i-next"/></svg></button>
+    </div>
+    <div class="card vol">
+      <div class="vol-head">
+        <span>ხმა</span><b id="volVal">—</b>
+      </div>
+      <div class="vol-row">
+        <button class="key icon sm" id="muteBtn" aria-label="დადუმება"><svg><use href="#i-mute"/></svg></button>
+        <input type="range" id="vol" min="0" max="100" step="1" value="50" aria-label="ხმის დონე">
+        <button class="key icon sm" data-mk="volup" aria-label="ხმის აწევა"><svg><use href="#i-vol"/></svg></button>
+      </div>
+      <p class="caption" id="volNote" hidden>ამ გამოსავალზე (მაგ. HDMI მონიტორი) macOS ხმას ვერ ცვლის — მონიტორის პულტით შეცვალე.</p>
+    </div>
+    <div class="grid3">
+      <button class="key" data-key="f"><svg class="ki"><use href="#i-full"/></svg>სრული ეკრანი</button>
+      <button class="key" data-key="space">Space</button>
+      <button class="key" data-key="escape">Esc</button>
+    </div>
+  </section>
+
+  <!-- ═════ ტაიმერი ═════ -->
+  <section class="panel" id="p-timer">
+    <div id="timerSetup">
+      <h3 class="sub">რამდენ ხანში?</h3>
+      <div class="grid3 presets" id="presets">
+        <button class="chip" data-min="15">15 წთ</button>
+        <button class="chip" data-min="30">30 წთ</button>
+        <button class="chip" data-min="45">45 წთ</button>
+        <button class="chip on" data-min="60">1 სთ</button>
+        <button class="chip" data-min="90">1.5 სთ</button>
+        <button class="chip" data-min="120">2 სთ</button>
+      </div>
+      <div class="stepper">
+        <button class="key icon sm" id="minus" aria-label="−5 წუთი">−</button>
+        <div class="step-val"><b id="minVal">60</b><span>წუთი</span></div>
+        <button class="key icon sm" id="plus" aria-label="+5 წუთი">+</button>
+      </div>
+      <h3 class="sub">შემდეგ</h3>
+      <div class="seg" id="actionSeg">
+        <button class="on" data-a="sleep"><svg><use href="#i-moon"/></svg>ძილი</button>
+        <button data-a="display"><svg><use href="#i-monitor"/></svg>ეკრანი</button>
+        <button data-a="shutdown"><svg><use href="#i-power"/></svg>გამორთვა</button>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="fade" checked>
+        <span class="tg"></span>
+        <span>ბოლო წუთში ხმა ნელ-ნელა ჩაიწიოს</span>
+      </label>
+      <button class="primary" id="startTimer">ტაიმერის ჩართვა</button>
+    </div>
+
+    <div id="timerActive" hidden>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" class="ring-bg"/>
+          <circle cx="60" cy="60" r="52" class="ring-fg" id="ringFg"/>
+        </svg>
+        <div class="ring-text">
+          <b id="remain">00:00</b>
+          <span id="remainSub">ძილი</span>
+        </div>
+      </div>
+      <div class="grid3">
+        <button class="key" data-add="-15">−15 წთ</button>
+        <button class="key" data-add="15">+15 წთ</button>
+        <button class="key" data-add="30">+30 წთ</button>
+      </div>
+      <button class="danger-outline" id="cancelTimer">ტაიმერის გაუქმება</button>
+    </div>
+
+    <h3 class="sub">ახლავე</h3>
+    <div class="grid3">
+      <button class="key now" data-power="sleep"><svg class="ki"><use href="#i-moon"/></svg>დაძინება</button>
+      <button class="key now" data-power="display"><svg class="ki"><use href="#i-monitor"/></svg>ეკრანი</button>
+      <button class="key now danger" data-power="shutdown"><svg class="ki"><use href="#i-power"/></svg>გამორთვა</button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="mouse"><svg><use href="#i-mouse"/></svg><span>მაუსი</span></button>
+  <button class="tab" data-tab="kbd"><svg><use href="#i-kbd"/></svg><span>კლავიატურა</span></button>
+  <button class="tab" data-tab="media"><svg><use href="#i-play"/></svg><span>მედია</span></button>
+  <button class="tab" data-tab="timer"><svg><use href="#i-moon"/></svg><span>ტაიმერი</span></button>
+</nav>
+
+<!-- პარამეტრები -->
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet" role="dialog" aria-label="პარამეტრები">
+    <h2>პარამეტრები</h2>
+    <label class="slider-row">
+      <span>კურსორის სისწრაფე <b id="sensVal"></b></span>
+      <input type="range" id="sens" min="0.5" max="4" step="0.1">
+    </label>
+    <label class="slider-row">
+      <span>სქროლის სისწრაფე <b id="scrollVal"></b></span>
+      <input type="range" id="scrollSp" min="0.5" max="5" step="0.1">
+    </label>
+    <label class="toggle">
+      <input type="checkbox" id="natural"><span class="tg"></span><span>ბუნებრივი სქროლი (როგორც მაკის ტაჩპედზე)</span>
+    </label>
+    <label class="toggle">
+      <input type="checkbox" id="haptic"><span class="tg"></span><span>ვიბრაცია შეხებისას (Android)</span>
+    </label>
+    <p class="caption">მთავარ ეკრანზე დასამატებლად: Safari → გაზიარება → „Add to Home Screen“. Chrome-ში: ⋮ → „Add to Home screen“.</p>
+    <button class="primary" id="closeSettings">მზადაა</button>
+  </div>
+</div>
+
+<!-- კავშირის ეკრანი -->
+<div class="overlay" id="overlay" hidden>
+  <div class="ov-box">
+    <svg class="ov-ic"><use href="#i-moon"/></svg>
+    <h2 id="ovTitle">კავშირი არ არის</h2>
+    <p id="ovText">ალბათ კომპიუტერს სძინავს ან სხვა Wi-Fi-ზე ხარ. ვცდილობ ხელახლა დაკავშირებას…</p>
+  </div>
+</div>
+
+<!-- ტოკენის გარეშე -->
+<div class="overlay" id="noToken" hidden>
+  <div class="ov-box">
+    <div class="if-local">
+      <h2>გახსენი QR კოდით</h2>
+      <p>კომპიუტერზე გახსენი <b>http://localhost:8765/pair</b> და ტელეფონის კამერით დაასკანერე QR კოდი.</p>
+    </div>
+    <form class="if-cloud" id="keyForm" autocomplete="off">
+      <h2>ჩასვი შენი ბმული</h2>
+      <p>მხოლოდ ერთხელ არის საჭირო.</p>
+      <input id="keyIn" type="text" aria-label="შენი ბმული ან კოდი" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <p class="err" id="keyErr" role="alert" hidden>ეს ბმული არ ემთხვევა. დააკოპირე თავიდან ბოლომდე.</p>
+      <button class="primary" type="submit">დაკავშირება</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="link.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

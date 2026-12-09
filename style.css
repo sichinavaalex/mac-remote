@@ -1,0 +1,223 @@
+/* Mac Remote — მუქი, ღამის ყურებისთვის: თბილი ქარვისფერი აქცენტი, ცისფერი შუქის გარეშე */
+:root {
+  --bg: #0b0c0e;
+  --surface: #15171a;
+  --surface-2: #1c1f23;
+  --border: #262a30;
+  --text: #ebe7e1;
+  --muted: #8d9097;
+  --accent: #f2a93b;
+  --accent-ink: #1a1206;
+  --danger: #e5675a;
+  --ok: #6cc28a;
+  --radius: 16px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  overscroll-behavior: none; -webkit-user-select: none; user-select: none;
+  -webkit-text-size-adjust: 100%;
+}
+body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── ზედა ზოლი ── */
+.top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(var(--safe-t) + 8px) 16px 8px;
+}
+.conn { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); }
+.conn b { color: var(--text); font-weight: 600; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); transition: background .3s; }
+.dot.ok { background: var(--ok); box-shadow: 0 0 0 3px rgba(108,194,138,.15); }
+.dot.bad { background: var(--danger); }
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: var(--muted); }
+.icon-btn:active { background: var(--surface); }
+
+.banner {
+  margin: 0 16px 8px; padding: 10px 14px; border-radius: 12px; font-size: 14px;
+  background: rgba(242,169,59,.1); border: 1px solid rgba(242,169,59,.3); color: #f5d6a3;
+}
+.banner.timer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.banner.timer b { font-variant-numeric: tabular-nums; color: var(--accent); }
+
+/* ── პანელები ── */
+main { flex: 1; min-height: 0; position: relative; }
+.panel {
+  position: absolute; inset: 0; display: none; flex-direction: column; gap: 12px;
+  padding: 4px 16px 12px; overflow-y: auto;
+}
+.panel.active { display: flex; }
+#p-mouse { overflow: hidden; }
+
+/* ── ტაჩპედი ── */
+.pad {
+  flex: 1; position: relative; border-radius: 22px; background: var(--surface);
+  border: 1px solid var(--border); touch-action: none; overflow: hidden;
+  background-image: radial-gradient(circle, rgba(255,255,255,.045) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+.pad.touching { border-color: rgba(242,169,59,.45); }
+.pad.dragging { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.pad-hint {
+  position: absolute; inset: 0; right: 48px; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; gap: 4px; pointer-events: none;
+  color: #5c6068; font-size: 14px; text-align: center; padding: 16px; transition: opacity .4s;
+}
+.pad-hint p { margin: 0; }
+.pad-hint.gone { opacity: 0; }
+.strip {
+  position: absolute; top: 12px; bottom: 12px; right: 8px; width: 36px; border-radius: 18px;
+  background: var(--surface-2); display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 6px;
+}
+.strip span { width: 14px; height: 2px; border-radius: 2px; background: #3a3f46; }
+.strip.on { background: rgba(242,169,59,.15); }
+.mbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; height: 64px; flex-shrink: 0; }
+.mbtn {
+  border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border);
+  color: var(--muted); font-size: 15px; touch-action: none;
+}
+.mbtn.down { background: var(--surface-2); color: var(--accent); border-color: rgba(242,169,59,.5); }
+
+/* ── ღილაკები ── */
+.key {
+  min-height: 54px; padding: 8px 10px; border-radius: 14px; background: var(--surface);
+  border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+  gap: 8px; font-size: 15px; text-align: center; transition: background .12s, transform .08s;
+}
+.key:active, .key.flash { background: var(--surface-2); transform: scale(.97); }
+.key.icon svg { width: 24px; height: 24px; }
+.key.sm { min-height: 48px; min-width: 48px; padding: 0; font-size: 22px; }
+.key.wide { width: 100%; }
+.key.mod.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.key.sc { font-size: 13.5px; min-height: 50px; }
+.key.danger { color: var(--danger); }
+.ki { width: 18px; height: 18px; flex-shrink: 0; }
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sub { margin: 8px 2px 0; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+.caption { margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
+
+#p-kbd .key.now { flex-direction: column; }
+textarea {
+  width: 100%; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); font: inherit; font-size: 17px; padding: 14px 16px; resize: none;
+  -webkit-user-select: text; user-select: text; outline: none; flex-shrink: 0;
+}
+textarea:focus { border-color: rgba(242,169,59,.55); }
+textarea::placeholder { color: #5c6068; }
+
+/* ── მედია ── */
+.big-play {
+  width: 148px; height: 148px; border-radius: 50%; margin: 12px auto 0; flex-shrink: 0;
+  background: var(--accent); color: var(--accent-ink); display: grid; place-items: center;
+  box-shadow: 0 10px 40px rgba(242,169,59,.18); transition: transform .1s;
+}
+.big-play svg { width: 54px; height: 54px; stroke-width: 2.2; fill: currentColor; }
+.big-play:active { transform: scale(.95); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+.vol-head { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+.vol-head b { color: var(--text); font-variant-numeric: tabular-nums; }
+.vol-row { display: flex; align-items: center; gap: 12px; }
+.vol-row input { flex: 1; }
+#muteBtn.on { color: var(--danger); border-color: rgba(229,103,90,.5); }
+
+input[type=range] { -webkit-appearance: none; appearance: none; height: 44px; background: transparent; touch-action: pan-x; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--surface-2); }
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; margin-top: -11px;
+  background: var(--accent); border: 3px solid var(--bg);
+}
+
+/* ── ტაიმერი ── */
+.chip {
+  min-height: 52px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+  font-size: 16px; font-variant-numeric: tabular-nums;
+}
+.chip.on { background: rgba(242,169,59,.14); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.stepper { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.step-val { flex: 1; text-align: center; }
+.step-val b { font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.step-val span { display: block; color: var(--muted); font-size: 13px; margin-top: -4px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); }
+.seg button { min-height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; color: var(--muted); }
+.seg button svg { width: 18px; height: 18px; }
+.seg button.on { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+.toggle { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 15px; }
+.toggle input { display: none; }
+.tg { width: 50px; height: 30px; border-radius: 15px; background: var(--surface-2); border: 1px solid var(--border); position: relative; flex-shrink: 0; transition: background .2s; }
+.tg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); transition: transform .2s, background .2s; }
+.toggle input:checked + .tg { background: rgba(242,169,59,.25); border-color: var(--accent); }
+.toggle input:checked + .tg::after { transform: translateX(20px); background: var(--accent); }
+.primary {
+  min-height: 56px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink);
+  font-weight: 600; font-size: 17px; flex-shrink: 0;
+}
+.primary:active { filter: brightness(.92); }
+.danger-outline { min-height: 52px; border-radius: var(--radius); border: 1px solid rgba(229,103,90,.45); color: var(--danger); margin-top: 8px; width: 100%; }
+#timerSetup, #timerActive { display: flex; flex-direction: column; gap: 12px; }
+#timerActive[hidden], #timerSetup[hidden] { display: none; }
+.ring-wrap { position: relative; width: 230px; height: 230px; margin: 4px auto; }
+.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 6; }
+.ring-bg { stroke: var(--surface-2); }
+.ring-fg { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 326.73; transition: stroke-dashoffset 1s linear; }
+.ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-text b { font-size: 46px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.ring-text span { color: var(--muted); font-size: 14px; }
+.key.now { flex-direction: column; gap: 4px; min-height: 72px; font-size: 14px; }
+.key.now .ki { width: 22px; height: 22px; }
+
+/* ── ჩანართები ── */
+.tabs {
+  display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border);
+  background: rgba(11,12,14,.96); padding: 6px 6px calc(var(--safe-b) + 6px); flex-shrink: 0;
+}
+.tab { min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 11.5px; border-radius: 12px; }
+.tab svg { width: 24px; height: 24px; }
+.tab.active { color: var(--accent); }
+
+/* ── ფენები ── */
+.sheet-bg, .overlay { position: fixed; inset: 0; z-index: 20; }
+.sheet-bg { background: rgba(0,0,0,.55); display: flex; align-items: flex-end; }
+.sheet-bg[hidden], .overlay[hidden], .toast[hidden] { display: none; }
+.sheet {
+  width: 100%; background: var(--surface); border-top: 1px solid var(--border);
+  border-radius: 22px 22px 0 0; padding: 20px 18px calc(var(--safe-b) + 18px);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.sheet h2 { margin: 0 0 4px; font-size: 19px; }
+.slider-row { display: flex; flex-direction: column; font-size: 15px; }
+.slider-row b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.overlay { background: rgba(11,12,14,.94); display: grid; place-items: center; padding: 24px; z-index: 30; }
+.ov-box { text-align: center; max-width: 320px; }
+.ov-box h2 { font-size: 20px; margin: 12px 0 6px; }
+.ov-box p { color: var(--muted); margin: 0; }
+.ov-ic { width: 44px; height: 44px; color: var(--accent); }
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--safe-b) + 84px); transform: translateX(-50%);
+  background: var(--surface-2); border: 1px solid var(--border); padding: 10px 16px; border-radius: 12px;
+  font-size: 14px; z-index: 40; white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.key.sc { flex-direction: column; gap: 1px; line-height: 1.2; }
+.key.sc b { font-size: 15px; font-weight: 600; color: var(--text); }
+.key.sc { color: var(--muted); font-size: 12.5px; }
+.banner[hidden] { display: none !important; }
+
+/* პირველი დაკავშირება (GitHub-ის ვერსია) */
+#noToken .if-cloud, #noToken.cloud .if-local { display: none; }
+#noToken.cloud .if-cloud { display: block; width: min(320px, 84vw); }
+#keyIn { width: 100%; margin: 16px 0 10px; padding: 14px; font-size: 16px; color: inherit;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; }
+#keyIn:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+#noToken .err { color: #ff8a7a; margin-bottom: 10px; }
+#noToken .primary { width: 100%; padding: 14px; font-size: 17px; font-weight: 600; border: 0; border-radius: 12px;
+  background: var(--accent); color: #16120a; }
