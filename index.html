@@ -30,6 +30,7 @@
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></symbol>
   <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
   <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-mc" viewBox="0 0 24 24"><rect x="2.5" y="4" width="8" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="8" height="6.5" rx="1.5"/><rect x="2.5" y="13.5" width="8" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="8" height="6.5" rx="1.5"/></symbol>
   <symbol id="i-power" viewBox="0 0 24 24"><path d="M18.4 6.6a9 9 0 1 1-12.8 0M12 2v10"/></symbol>
 </svg>
 
@@ -53,11 +54,13 @@
         <p>შეხება — დაწკაპუნება · ორჯერ — ორმაგი</p>
         <p>ორი თითი — სქროლი · ორი თითით შეხება — მარჯვენა</p>
         <p>შეხება + თითის დატოვება — გადათრევა</p>
+        <p>სამი თითი ზევით — Mission Control · ქვევით — აპის ფანჯრები</p>
       </div>
       <div class="strip" id="strip" aria-label="სქროლი"><span></span><span></span><span></span></div>
     </div>
     <div class="mbtns">
       <button class="mbtn" data-btn="l">მარცხენა</button>
+      <button class="mbtn mc" id="mcBtn" aria-label="Mission Control"><svg><use href="#i-mc"/></svg></button>
       <button class="mbtn" data-btn="r">მარჯვენა</button>
     </div>
   </section>

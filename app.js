@@ -125,6 +125,7 @@
 
   let pts = new Map(), startT = 0, moved = 0, maxT = 0, lastTapEnd = 0;
   let dragArmed = false, dragging = false, stripMode = false, lastMoveT = 0;
+  let g3 = null;  // სამთითიანი ჟესტის ჯამური გადაადგილება
 
   const centroid = (list) => {
     let x = 0, y = 0; for (const t of list) { x += t.clientX; y += t.clientY; }
@@ -138,11 +139,13 @@
     const now = performance.now();
     if (e.touches.length === 1) {
       startT = now; moved = 0; maxT = 1; lastMoveT = now;
+      g3 = null;
       stripMode = e.target === strip || strip.contains(e.target);
       if (stripMode) strip.classList.add("on");
       dragArmed = !stripMode && now - lastTapEnd < 300;  // შეხება + თითის დატოვება
     }
     maxT = Math.max(maxT, e.touches.length);
+    if (e.touches.length >= 3 && !g3 && !stripMode) { g3 = { x: 0, y: 0 }; pad.classList.add("gesture"); }
     pts.clear();
     for (const t of e.touches) pts.set(t.identifier, { x: t.clientX, y: t.clientY });
     pts.c = centroid(e.touches);
@@ -165,6 +168,13 @@
       const speed = Math.hypot(dx, dy) / dt * 16;
       const g = cfg.sens * (0.6 + Math.min(speed, 30) * 0.1);
       acc.dx += dx * g; acc.dy += dy * g; queue();
+    } else if (g3) {
+      // სამი თითი: სქროლი არა, მხოლოდ მიმართულებას ვიმახსოვრებთ
+      if (e.touches.length >= 3) {
+        const c = centroid(e.touches);
+        g3.x += c.x - pts.c.x; g3.y += c.y - pts.c.y; pts.c = c;
+      }
+      moved += 20;
     } else if (e.touches.length >= 2 || stripMode) {
       const c = centroid(e.touches);
       const dx = c.x - pts.c.x, dy = c.y - pts.c.y;
@@ -188,6 +198,19 @@
     pad.classList.remove("touching");
     strip.classList.remove("on");
     const dur = performance.now() - startT;
+    if (g3) {
+      pad.classList.remove("gesture");
+      const { x, y } = g3; g3 = null;
+      const ax = Math.abs(x), ay = Math.abs(y);
+      let a = null;
+      if (Math.max(ax, ay) > 35) {
+        // როგორც მაკის თაჩპედზე: მარცხნივ გაწევა მარჯვენა სივრცეზე გადადის
+        a = ay >= ax ? (y < 0 ? "mission" : "apps") : (x < 0 ? "right" : "left");
+        send({ t: "mc", a }); buzz(20);
+      }
+      dragArmed = false; stripMode = false; lastTapEnd = 0;
+      return;
+    }
     if (dragging) {
       dragging = false; pad.classList.remove("dragging"); send({ t: "btn", b: "l", s: 0 });
     } else if (!stripMode && dur < 260 && moved < 10) {
@@ -211,6 +234,8 @@
     b.addEventListener("mouseup", up);
     b.addEventListener("mouseleave", up);
   });
+
+  $("#mcBtn").addEventListener("click", () => { send({ t: "mc", a: "mission" }); buzz(15); });
 
   // ══════════════════ კლავიატურა ══════════════════
   const typer = $("#typer");
