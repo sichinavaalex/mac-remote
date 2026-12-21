@@ -227,3 +227,5 @@ input[type=range]::-webkit-slider-thumb {
 .mbtn.mc svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 .mbtn.mc:active { color: var(--accent); border-color: rgba(242,169,59,.5); }
 .pad.gesture { border-color: var(--accent); }
+.conn small.slow { color: #d9a441; font-weight: 400; }
+.mbtn.mc.down { color: var(--accent); border-color: rgba(242,169,59,.5); background: var(--surface-2); }

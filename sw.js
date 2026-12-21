@@ -1,5 +1,5 @@
 /* აპი ინტერნეტის გარეშეც იხსნება; ახალ ვერსიას ქსელიდან იღებს */
-const CACHE = "mr-2";
+const CACHE = "mr-3";
 const FILES = ["./", "style.css", "link.js", "app.js", "icon-180.png", "icon-192.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys()

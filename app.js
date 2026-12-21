@@ -224,7 +224,7 @@
   pad.addEventListener("touchcancel", touchEnd, { passive: false });
 
   // ფიზიკური ღილაკები — დაჭერა/აშვება ცალ-ცალკე (შეიძლება გადათრევისთვის ხელში დაიჭირო)
-  $$(".mbtn").forEach((b) => {
+  $$(".mbtn[data-btn]").forEach((b) => {
     const down = (e) => { e.preventDefault(); b.classList.add("down"); send({ t: "btn", b: b.dataset.btn, s: 1 }); buzz(); };
     const up = (e) => { e.preventDefault(); if (!b.classList.contains("down")) return; b.classList.remove("down"); send({ t: "btn", b: b.dataset.btn, s: 0 }); };
     b.addEventListener("touchstart", down, { passive: false });
@@ -235,7 +235,17 @@
     b.addEventListener("mouseleave", up);
   });
 
-  $("#mcBtn").addEventListener("click", () => { send({ t: "mc", a: "mission" }); buzz(15); });
+  // Mission Control: თითით დაჭერაზე მაშინვე (iOS-ის click ზოგჯერ აგვიანებს ან იკარგება)
+  const mcBtn = $("#mcBtn");
+  mcBtn.addEventListener("touchstart", (e) => { e.preventDefault(); mcBtn.classList.add("down"); }, { passive: false });
+  mcBtn.addEventListener("touchend", (e) => {
+    e.preventDefault();
+    if (!mcBtn.classList.contains("down")) return;
+    mcBtn.classList.remove("down");
+    send({ t: "mc", a: "mission" }); buzz(15);
+  }, { passive: false });
+  mcBtn.addEventListener("touchcancel", () => mcBtn.classList.remove("down"));
+  mcBtn.addEventListener("click", () => { send({ t: "mc", a: "mission" }); buzz(15); });
 
   // ══════════════════ კლავიატურა ══════════════════
   const typer = $("#typer");
@@ -352,9 +362,16 @@
     banner.className = "banner timer";
     banner.innerHTML = `<span>${actionName[st.action]}</span><b>${fmt(rem)}</b>`;
   }
+  // პირდაპირი კავშირი სწრაფია; შუამავლით — შესამჩნევად ნელი
+  function showConn() {
+    if (!lastStatus) return;
+    const slow = cloud && link && link.isOpen && !link.direct;
+    $("#connText").innerHTML = `<b>${lastStatus.name}</b>` + (slow ? ` <small class="slow">· ნელი კავშირი</small>` : "");
+  }
+  setInterval(showConn, 1000);
   function applyStatus(s) {
     lastStatus = s;
-    $("#connText").innerHTML = `<b>${s.name}</b>`;
+    showConn();
     $("#axBanner").hidden = !!s.ax;
     if (s.timer) {
       // სერვერისა და ტელეფონის საათის სხვაობის გათვალისწინებით

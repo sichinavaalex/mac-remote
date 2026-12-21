@@ -86,30 +86,47 @@
         live.send(cat(new Uint8Array([DATA]), sid, box));
       }).catch(() => {});
     };
+    // მოძრაობა სწრაფ არხზე მიდის: დაკარგული პაკეტი არ ელოდება ხელახლა გაგზავნას
+    const MOVES = { m: 1, s: 1 };
+    let fast = null, tries = 0, rtcT = 0;
     link.send = (o) => {
       if (!link.isOpen) return;
-      if (dc && dc.readyState === "open") dc.send(JSON.stringify(o)); else relay(o);
+      if (MOVES[o.t] && fast && fast.readyState === "open") fast.send(JSON.stringify(o));
+      else if (dc && dc.readyState === "open") dc.send(JSON.stringify(o));
+      else relay(o);
     };
     link.close = () => end("user");
 
+    const lost = () => { dc = null; fast = null; link.direct = false; };
     async function direct() {
-      if (!window.RTCPeerConnection) return;
+      clearTimeout(rtcT);
+      if (dead || !window.RTCPeerConnection) return;
+      tries++;
+      if (pc) { pc.close(); lost(); }
+      // არ გამოვიდა? ვცდით თავიდან: ჯერ სწრაფად, მერე იშვიათად
+      rtcT = setTimeout(() => { if (!link.direct) direct(); }, tries < 4 ? 7000 : 30000);
       try {
-        pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
-        const ch = pc.createDataChannel("c");
-        ch.onopen = () => { dc = ch; link.direct = true; };
-        ch.onclose = () => { dc = null; link.direct = false; };
+        const my = pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+        const ch = my.createDataChannel("c");
+        const fch = my.createDataChannel("f", { ordered: false, maxRetransmits: 0 });
+        ch.onopen = () => { if (pc === my) { dc = ch; link.direct = true; tries = 0; } };
+        ch.onclose = () => { if (pc === my) lost(); };
         ch.onmessage = (e) => got(e.data);
-        pc.oniceconnectionstatechange = () => {
-          if (["disconnected", "failed", "closed"].includes(pc.iceConnectionState)) { dc = null; link.direct = false; }
+        fch.onopen = () => { if (pc === my) fast = fch; };
+        fch.onmessage = (e) => got(e.data);
+        my.oniceconnectionstatechange = () => {
+          if (pc !== my) return;
+          const st = my.iceConnectionState;
+          if (st === "failed" || st === "closed") { lost(); clearTimeout(rtcT); rtcT = setTimeout(direct, 2000); }
+          else if (st === "disconnected") lost();
         };
-        await pc.setLocalDescription(await pc.createOffer());
+        await my.setLocalDescription(await my.createOffer());
         await new Promise((ok) => {
-          if (pc.iceGatheringState === "complete") return ok();
-          pc.onicegatheringstatechange = () => pc.iceGatheringState === "complete" && ok();
-          setTimeout(ok, 1500);
+          if (my.iceGatheringState === "complete") return ok();
+          my.onicegatheringstatechange = () => my.iceGatheringState === "complete" && ok();
+          setTimeout(ok, 2000);
         });
-        if (!dead) relay({ t: "rtc", sdp: pc.localDescription.sdp });
+        if (!dead && pc === my) relay({ t: "rtc", sdp: my.localDescription.sdp });
       } catch (e) { /* პირდაპირი გზა არ გამოვიდა — ხიდი რჩება */ }
     }
 
@@ -118,7 +135,7 @@
       const stat = await aes(await hmac(key, enc.encode("static")));
       const id = [...await hmac(key, enc.encode("topic"))].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32);
       if (dead) return;
-      let down = 0;
+      let down = 0, firstGone = false;
       for (const url of BROKERS) {
         const mySid = rnd(8), cn = rnd(16);
         const c = mqtt(url, `mr/${id}/d`, `mr/${id}/u`, {
@@ -128,7 +145,7 @@
             c.send(cat(new Uint8Array([HELLO]), mySid, box));
           },
           msg: (p) => { rxQ = rxQ.then(() => onMsg(p)).catch(() => {}); },
-          down: () => { down++; if (live === c || (!live && down === BROKERS.length)) end(reached ? "mac" : "net"); },
+          down: () => { if (url === BROKERS[0]) firstGone = true; down++; if (live === c || (!live && down === BROKERS.length)) end(reached ? "mac" : "net"); },
         });
         conns.push(c);
         async function onMsg(p) {
@@ -137,6 +154,11 @@
           if (p[0] === WELCOME && !live) {
             const m = JSON.parse(dec.decode(await open(stat, box, cat(enc.encode("welcome"), mySid))));
             if (m.cn !== b64(cn) || live) return;
+            // პირველი სიაში ყველაზე სწრაფია: სხვა თუ ადრე მოვიდა, ცოტას ვუცდით მას
+            if (url !== BROKERS[0] && !firstGone) {
+              await new Promise((ok) => setTimeout(ok, 900));
+              if (live) return;
+            }
             sess = await aes(await hmac(key, cat(enc.encode("sess"), cn, unb64(m.sn))));
             live = c; sid = mySid;
             clearTimeout(timer);
